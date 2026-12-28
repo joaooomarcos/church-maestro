@@ -1,6 +1,6 @@
 ---
 name: publicar-versao
-description: Conduz o ciclo de release do Maestro (preparar o número, publicar no canal aprovado e atualizar as máquinas da igreja), sempre pedindo confirmação do João antes de push, tag ou mudança no canal.json.
+description: Conduz o ciclo de release do Maestro (preparar o número, publicar no canal aprovado e atualizar as máquinas da igreja). Commit, push e tag da mudança aprovada seguem sem nova confirmação.
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,7 @@ Baseado em `scripts/publicar.mjs`, `scripts/atualizar-agora.mjs`, `.github/workf
 
 ## Regras de versão (x.y.z)
 
-- Começou em **0.1.0**. Última liberada ao escrever isto: 0.10.0 (conferir em `canal.json`).
+- Começou em **0.1.0**. A última liberada está em `canal.json`.
 - **Funcionalidade nova sobe o do meio** (0.10.0 → 0.11.0). **Correção sobe o último** (0.10.0 → 0.10.1). O primeiro número (`major`) só sobe se o João pedir.
 - O número mora no `package.json` da raiz e de `packages/shared`, `hub`, `agent`, `web`, mais o `package-lock.json` (o `npm ci` confere). O script troca todos juntos.
 - `canal.json` guarda a versão aprovada (`versao`, `sha`, `notas`, `liberadoEm`, `ativo`) e o histórico `versoes` (número, commit, notas, data; máximo 40). O painel (Sistema > Versões) lê daí.
@@ -18,7 +18,7 @@ Baseado em `scripts/publicar.mjs`, `scripts/atualizar-agora.mjs`, `.github/workf
 
 ## Pré-checagens (antes de qualquer comando que grave)
 
-1. `git status`: o script **aborta** se houver qualquer mudança não commitada. Conferir com o João se o que está pendente é o esperado e se deve entrar na versão (commit de trabalho) antes. Nunca commitar por conta própria.
+1. `git status`: o script **aborta** se houver qualquer mudança não commitada. Commitar antes só os arquivos da mudança aprovada; se houver pendência de outro trabalho, perguntar ao João.
 2. `npm run typecheck`
 3. `npm test`
 4. `npm run build` (o CI repete build + test num Windows antes de liberar).
@@ -30,7 +30,7 @@ Baseado em `scripts/publicar.mjs`, `scripts/atualizar-agora.mjs`, `.github/workf
 ### A) Pelo main com o GitHub (padrão do trabalho em branch)
 
 1. Na branch: `npm run versao -- funcionalidade` (ou `correcao`). Isso é `publicar.mjs --preparar`: troca o número em todos os pacotes e lockfile, faz o commit `Versão x.y.z` com as notas no corpo e **para**. Não cria tag, não mexe no canal, não faz push.
-2. Quando a branch volta para o main (merge/push = decisão do João), `.github/workflows/publicar.yml` roda (ignora mudanças só em `**.md`, `docs/**`, `.github/**`):
+2. Quando a branch volta para o main (liberado quando o João aprovou a mudança), `.github/workflows/publicar.yml` roda (ignora mudanças só em `**.md`, `docs/**`, `.github/**`):
    - job `conferir` (Windows): `npm ci`, `npm run build`, `npm test`. Pulado se o commit do push começa com `Libera ` ou `Desliga a oferta`.
    - job `publicar` (Ubuntu): se o `package.json` traz número ainda não liberado, publica esse; se já foi liberado, conta como correção e sobe o último. Executa `node scripts/publicar.mjs`, que commita no main, cria a tag e atualiza o canal.
    - Também há "Run workflow" manual com tipo `automatico`, `correcao`, `funcionalidade` ou `voltar` (este exige `versao` já liberada), mais `notas` opcional.
@@ -63,11 +63,11 @@ Observação: o push do commit "Libera..." no main não dispara nova publicaçã
 
 ## NUNCA sem confirmação explícita do João
 
-- `git push` de qualquer tipo, criar/enviar **tags**, `npm run publicar` (ele já faz commit, tag e push), `--desligar`, "Run workflow".
-- Editar `canal.json` (à mão ou via script) ou qualquer coisa que **libere para as máquinas** ou mude a versão que o instalador oferece.
+- Voltar as máquinas para uma versão anterior, `--desligar`, "Run workflow" ou editar `canal.json` à mão.
 - Aplicar atualização em máquina (painel ou `npm run atualizar`).
-- Commitar mudanças pendentes ou trocar o número de versão sem ele pedir. `npm run versao` só depois de confirmar o tipo (funcionalidade ou correção).
-- Antes de publicar, mostrar: versão atual, versão nova, notas e os commits incluídos, e esperar o "sim".
+- Commitar ou publicar o que ele não aprovou.
+
+O resto segue direto (decisão do João em 28/12/2026): com a mudança aprovada e as pré-checagens passando, commit, `npm run versao`, push no `main`, tag e `npm run publicar` não pedem outro "sim". Escolher o tipo pelo conteúdo e, no fim, informar a versão anterior, a nova, as notas e os commits incluídos.
 
 ## Se algo der errado
 
