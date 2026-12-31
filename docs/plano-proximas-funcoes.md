@@ -37,8 +37,7 @@ Já existe hoje: o agente reporta quais dos cinco apps estão abertos
 4. `web`: mostrar "Em primeiro plano: X" no cartão e botões por aplicativo.
 5. `setup`: perguntar o caminho dos apps que não foram detectados.
 
-Falta testar no Windows de verdade: a detecção dos caminhos (principalmente as
-pastas do NDI Tools, que mudam de nome a cada versão) e o "trazer para frente".
+Validado pelo João no Windows (2026-12-31): abrir os programas e trazer para frente.
 
 ## Fase 2 — Heartbeat ajustável ✔ feita
 
@@ -58,8 +57,8 @@ pastas do NDI Tools, que mudam de nome a cada versão) e o "trazer para frente".
   (avançar e voltar).
 - A URL do QR usa o IP do hub na rede da igreja.
 
-Falta testar no Windows: o envio das setas (`SendKeys`) depois de trazer o
-programa para frente. O resto do fluxo foi testado ponta a ponta.
+Validado pelo João no Windows (2026-12-31): o envio das setas (`SendKeys`). O resto
+do fluxo já tinha sido testado ponta a ponta.
 
 ## Fase 4 — Ícones SVG e acabamento ✔ feita
 
@@ -85,9 +84,8 @@ Página `/compartilhar`, aberta a quem está na rede: um item só (texto ou
 arquivo de até 100 MB), colar de novo substitui e reiniciar o hub apaga. QR na
 menu **Compartilhar › Links e arquivos** e atalho "Maestro - Compartilhar" criado pelo instalador.
 
-Falta testar no Windows: o atalho na área de trabalho (inclusive com a área de
-trabalho redirecionada pelo OneDrive) e o botão Copiar num navegador aberto
-pelo IP da rede.
+O botão Copiar foi validado pelo João (2026-12-31). Falta testar no Windows: o atalho
+na área de trabalho, inclusive com a área de trabalho redirecionada pelo OneDrive.
 
 ## Avisos na tela e programas nos cenários (2026-09-28) ✔ feita
 
@@ -105,10 +103,8 @@ O monitor do aviso é escolhido por máquina em **Sistema › Ajustes**, com um
 botão **Testar** (o agente informa os monitores no heartbeat). Rodar o
 assistente de novo preserva essa escolha e o link do convidado.
 
-Falta testar no Windows: se a janela aparece mesmo com o agente rodando
-escondido (o `ShowWindow` extra no `Shown` existe por isso), se abre no monitor
-certo com escala de tela diferente de 100%, e o `notify-send` no Note Som
-rodando como serviço do usuário.
+Validado pelo João no Windows (2026-12-31): o aviso abre no monitor certo. O
+`ShowWindow` extra no `Shown` existe porque o agente roda escondido.
 
 ## Versão 0.6.0 (2026-10-09) ✔ feita
 
@@ -195,7 +191,5 @@ OBS fechado.
   (mDNS: iPhone, Mac e Windows acham; parte dos Android não). Só `maestro`, sem
   `.local`, depende do roteador da igreja dar nome ao PC Transmissão — ver a
   marca/modelo. Não renomear o PC: as fontes NDI levam o nome do computador.
-- **Botão "Sincronizar agora" do repertório.** O módulo `hs_sync` só expõe a
-  ação pública `version`; a v7 ganharia uma `sync_now` (o mesmo `hsCycle('now')`),
-  e o Maestro chamaria `ModuleAction` com `async: true` (o ciclo passa dos 4 s
-  que a API espera). Depende de publicar a v7 na máquina principal.
+- **Botão "Sincronizar agora" do repertório.** Descartado em 2026-12-31: a
+  sincronização foi resolvida por outro caminho, sem o Maestro.
